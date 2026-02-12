@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance Management System</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #d0be99;
+        color: #191818;
+    }
+    nav {
+    background-color: #46503e;
+    padding: 15px 40px;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav ul li {
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+nav ul li:hover {
+    color: #38bdf8;
+}
+
+
+    .main {
+        width: 100%;
+        margin: auto;
+        text-align: center;
+    }
+
+    /* About Section */
+    .about {
+        padding: 40px 20px;
+        background: linear-gradient(to right, #a3cf52, #38bdf8);
+    }
+
+    .about h1 {
+        font-size:42px;
+        margin-bottom: 10px;
+       
+    }
+
+    .about p {
+        font-size: 16px;
+        max-width: 900px;
+        margin: auto;
+    }
+
+    /* Modules Section */
+    .modules {
+        padding: 40px 20px;
+    }
+
+    .modules h2 {
+        font-size: 28px;
+        margin-bottom: 25px;
+    }
+
+    .card-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 25px;
+    }
+
+    .card {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+        transition: transform 0.3s;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .card h3 {
+        color: #2c5d7c;
+        margin-bottom: 10px;
+    }
+
+    .card p {
+        font-size: 14px;
+    }
+
+    /* Activities Section */
+    
+        .activities {
+        padding: 40px 20px;
+    }
+
+    .activities h2 {
+        font-size: 26px;
+        margin-bottom: 15px;
+        
+
+    }
+
+    .activities ol {
+        display: inline-block;
+        text-align: left;
+        font-size: 16px;
+        .txt allign:left
+    }
+
+    footer {
+        background-color: #1b1d1e;
+        color: rgb(244, 239, 239);
+        padding: 12px;
+        margin-top: 20px;
+        text-align: center;
+    }
+</style>
+
+</head>
+<body>
+   <nav>
+    <ul>
+        
+        <button><a href="SM.html">Student Module</a></button>
+        
+        <button><a href="FM.html">Faculty Module</a></button>
+        <button><a href="SubM.html">Student Module</a></button>
+        <button><a href="Attendence.html">Attendence </a></button>
+        <button><a href="cnt.html">Contact </a></button>
+        
+        
+       
+    </ul>
+</nav>
+    
+
+<div class="main">
+
+    <!-- About Us -->
+    <section class="about">
+        <h1>Attendence Managment System</h1>
+        <p>
+            The Attendance Management System is designed to record, manage,
+            and monitor student attendance efficiently in a centralized platform.
+            It reduces manual work and improves accuracy.
+        </p>
+    </section>
+    <section class="activities">
+
+    <h2>Attendance Dashboard</h2>
+
+    <p>Total Students: <span id="totalCount">0</span></p>
+    <p>Present: <span id="presentCount">0</span></p>
+    <p>Absent: <span id="absentCount">0</span></p>
+
+    <input type="text" id="searchInput" placeholder="Search Student">
+    <button onclick="searchStudent()">Search</button>
+
+    <button onclick="filterStatus('All')">All</button>
+    <button onclick="filterStatus('Present')">Present</button>
+    <button onclick="filterStatus('Absent')">Absent</button>
+
+    <br><br>
+    <button onclick="clearAll()">Clear All Records</button>
+
+</section>
+
+
+    <!-- Our Modules -->
+    <section class="modules">
+        <h2></h2>
+
+        <div class="card-container">
+            <div class="card">
+                <h3>Student Details</h3>
+                <p>Create and manage student accounts</p>
+            </div>
+
+            <div class="card">
+                <h3>Faculty Details</h3>
+                <p>Manage faculty information</p>
+            </div>
+
+            <div class="card">
+                <h3>Subject Details</h3>
+                <p>Assign subjects to faculty</p>
+            </div>
+
+            <div class="card">
+                <h3>Attendance</h3>
+                <p>Mark and update daily attendance</p>
+            </div>
+
+            <div class="card">
+                <h3>Reports</h3>
+                <p>View attendance percentage reports</p>
+            </div>
+        </div>
+    </section>
+    
+<footer>
+    © Attendance Management System
+</footer>
+
+<script>
+
+let attendanceData = JSON.parse(localStorage.getItem("attendance")) || [];
+
+function addAttendance() {
+
+    let name = document.getElementById("studentName").value;
+    let status = document.getElementById("status").value;
+
+    if (name.trim() === "") {
+        alert("Enter Student Name");
+        return;
+    }
+
+    let record = {
+        student: name,
+        status: status,
+        date: new Date().toLocaleDateString()
+    };
+
+    attendanceData.push(record);
+    localStorage.setItem("attendance", JSON.stringify(attendanceData));
+
+    document.getElementById("studentName").value = "";
+
+    displayAttendance(attendanceData);
+    updateDashboard();
+}
+
+function displayAttendance(data) {
+
+    let list = document.getElementById("attendanceList");
+    list.innerHTML = "";
+
+    data.forEach((item, index) => {
+
+        let li = document.createElement("li");
+        li.innerHTML = `
+            ${item.student} - ${item.status} - ${item.date}
+            <button onclick="deleteRecord(${index})">Delete</button>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+function deleteRecord(index) {
+
+    attendanceData.splice(index, 1);
+    localStorage.setItem("attendance", JSON.stringify(attendanceData));
+
+    displayAttendance(attendanceData);
+    updateDashboard();
+}
+
+function updateDashboard() {
+
+    let total = attendanceData.length;
+    let present = attendanceData.filter(item => item.status === "Present").length;
+    let absent = attendanceData.filter(item => item.status === "Absent").length;
+
+    document.getElementById("totalCount").innerText = total;
+    document.getElementById("presentCount").innerText = present;
+    document.getElementById("absentCount").innerText = absent;
+}
+
+function filterStatus(type) {
+
+    if (type === "All") {
+        displayAttendance(attendanceData);
+    } else {
+        let filtered = attendanceData.filter(item => item.status === type);
+        displayAttendance(filtered);
+    }
+}
+
+function searchStudent() {
+
+    let searchValue = document.getElementById("searchInput").value.toLowerCase();
+
+    let result = attendanceData.filter(item =>
+        item.student.toLowerCase().includes(searchValue)
+    );
+
+    displayAttendance(result);
+}
+
+function clearAll() {
+
+    if (confirm("Are you sure to delete all records?")) {
+
+        attendanceData = [];
+        localStorage.removeItem("attendance");
+
+        displayAttendance(attendanceData);
+        updateDashboard();
+    }
+}
+
+displayAttendance(attendanceData);
+updateDashboard();
+
+</script>
+
+
+  
+</div>
+
+
+</body>
+</html>
